@@ -2153,6 +2153,30 @@ def _trim_and_encode_progress(fields: dict) -> str:
     return encoded
 
 
+def _stored_progress_fields(row) -> dict:
+    """Older boards allowed mixed measures. Keep the one the dashboard displays."""
+    fields = json.loads(row["payload_json"]) if row is not None and row["payload_json"] else {}
+    if fields.get("steps"):
+        fields.pop("percent", None)
+    if fields.get("steps") or "percent" in fields:
+        fields.pop("current", None)
+        fields.pop("total", None)
+    return fields
+
+
+def _check_one_measure(fields: dict) -> None:
+    """Progress tracks one measure (steps, percent or current/total); a time estimate may come alongside."""
+    measures = [name for name, present in (
+        ("steps", bool(fields.get("steps"))),
+        ("percent", "percent" in fields),
+        ("current/total", "current" in fields or "total" in fields),
+    ) if present]
+    if len(measures) > 1:
+        raise bad_request(
+            f"progress tracks one measure, got {' and '.join(measures)}: send only one of steps, percent or "
+            "current/total (clear another with null); expected_seconds or eta_seconds may come alongside")
+
+
 def _num(val: Any, name: str, *, lo: float = 0, hi: float | None = None, gt: float | None = None) -> int | float:
     if isinstance(val, bool) or not isinstance(val, (int, float)) or not math.isfinite(val):
         raise bad_request(f"progress.{name} must be a finite number")
@@ -2254,6 +2278,7 @@ def normalize_progress(payload: Any, *, now: float | None = None, allow_state_on
             clean_log.append({"text": etext.strip(), "at": eat})
         if clean_log:
             fields["log"] = clean_log
+    _check_one_measure(fields)
     _trim_and_encode_progress(fields)
     return state, fields
 
@@ -2270,7 +2295,7 @@ def _attach_progress(conn, messages: list[dict]) -> None:
         if r is None:
             m["progress"] = None
             continue
-        fields = json.loads(r["payload_json"]) if r["payload_json"] else {}
+        fields = _stored_progress_fields(r)
         m["progress"] = {
             **fields,
             "state": r["state"],
@@ -3240,12 +3265,13 @@ def set_progress(conn, p: Principal, channel_id: int, message_id: int, payload: 
         # vanish and reappear between updates, and terminal progress stays inspectable), and an explicit
         # null clears it. A bare {"state": "running"} is a heartbeat that only refreshes updated_at.
         # Restarting finished progress (terminal -> running) starts from the new fields only.
-        prev = json.loads(existing["payload_json"]) if existing["payload_json"] else {}
+        prev = _stored_progress_fields(existing)
         for k, v in payload.items():
             if k != "state" and v is None:
                 prev.pop(k, None)
         prev.update(fields)
         fields = prev
+        _check_one_measure(fields)
     encoded = _trim_and_encode_progress(fields)
     started_at = existing["started_at"] if existing is not None else now
     completed_at = None if state == "running" else (existing["completed_at"] if existing is not None and existing["completed_at"] is not None and existing["state"] == state else now)
@@ -3306,7 +3332,7 @@ def append_progress_log(conn, p: Principal, channel_id: int, message_id: int, pa
         raise bad_request("text must be a non-empty string of at most 240 characters")
     reject_control_chars(text)
     existing = conn.execute("SELECT * FROM message_progress WHERE message_id = ?", (message_id,)).fetchone()
-    fields = json.loads(existing["payload_json"]) if existing is not None and existing["payload_json"] else {}
+    fields = _stored_progress_fields(existing)
     state = payload.get("state", existing["state"] if existing is not None else "running")
     if not isinstance(state, str) or state not in PROGRESS_STATES:
         raise bad_request(f"state must be one of {list(PROGRESS_STATES)}")
