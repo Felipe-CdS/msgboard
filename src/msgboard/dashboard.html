@@ -49,8 +49,10 @@ button { cursor: pointer; }
 .small { font-size: 12.5px; color: var(--ink-3); }
 .btn.small { color: var(--bg); }
 .btn.ghost.small { color: var(--ink); }
-.linkish { background: none; border: 0; padding: 0; font: 11.5px var(--mono); color: var(--ink-3); text-decoration: underline; }
-.linkish:hover { color: var(--ink); }
+.linkish { display: inline-block; background: var(--bg); border: 1px solid var(--rule-2); padding: 2px 8px; font: 11.5px/1.45 var(--mono); color: var(--ink-2); text-decoration: none; cursor: pointer; white-space: nowrap; vertical-align: baseline; }
+.linkish:hover { color: var(--ink); border-color: var(--ink); }
+.topbar > .linkish { background: none; border: 0; padding: 0; }
+.topbar > .linkish:hover { text-decoration: underline; text-underline-offset: 3px; }
 .err { color: var(--ink); font-family: var(--mono); font-size: 12px; border-left: 2px solid var(--ink); padding-left: 8px; }
 input[type=text], input[type=password], input[type=number], select, textarea.plain {
   padding: 8px 10px; background: transparent; border: 1px solid var(--rule-2); border-radius: 0; outline: none; }
@@ -995,6 +997,14 @@ main:has(#chat-view:not([style*="none"])):has(#composer .fmt-bar:not(.hidden)) .
 .profile h3 { margin: 0; font-size: 19px; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .ext { font: 12px var(--mono); color: var(--ink-3); overflow-wrap: anywhere; }
 .tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.profile .tags { gap: 0; margin-top: 4px; }
+.profile .tag { display: inline-block; border: 0; padding: 0; font: 12.5px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.profile .tag::first-letter { text-transform: uppercase; }
+.profile .tag + .tag::before { content: "/"; margin: 0 7px; color: var(--ink-3); }
+.profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
+.profile-actions:empty { display: none; }
+.profile-actions .actions-row { display: contents; }
+.profile .actions-row + .small { margin-top: 6px; }
 .tag { font: 10.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--rule-2); padding: 3px 6px; color: var(--ink-2); }
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 7px 16px; margin: 22px 0 0; font-size: 13px; }
 .facts dt { color: var(--ink-3); }
@@ -1151,17 +1161,16 @@ details.small table { margin-top: 8px; }
 .invite .seg button { border: 0; background: none; padding: 5px 16px; font-size: 13px; }
 .invite .seg button.on { background: var(--ink); color: var(--bg); }
 .invite .inv-top { align-items: center; }
-.invite .inv-name { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
-.invite .inv-name input { height: 32px; width: 240px; max-width: 60vw; }
 .invite .inv-chan { position: relative; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ink-2); }
 .invite .inv-sel { height: 34px; min-width: 220px; max-width: 320px; text-align: left; border: 1px solid var(--rule-2); background: var(--bg); padding: 0 28px 0 10px;
   font-size: 13.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
 .invite .inv-sel::after { content: "▾"; position: absolute; right: 10px; color: var(--ink-3); font-size: 11px; }
 .invite .inv-help { margin-top: 12px; font-size: 12.5px; color: var(--ink-2); border-left: 2px solid var(--ink); padding-left: 8px; }
 .invite .inv-more { margin-top: 12px; }
-.invite .inv-more summary { font: 11.5px var(--mono); color: var(--ink-3); cursor: pointer; text-decoration: underline; width: max-content; }
+.invite .inv-more summary { font: 11.5px/1.45 var(--mono); color: var(--ink-2); cursor: pointer; width: max-content; border: 1px solid var(--rule-2); padding: 2px 8px; }
+.invite .inv-more summary:hover { color: var(--ink); border-color: var(--ink); }
 .invite .inv-more .form { margin-top: 10px; }
-.inv-pop { position: absolute; top: 100%; left: 0; z-index: 20; margin-top: 4px; width: 320px; background: var(--bg); border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--rule); }
+.inv-pop { position: absolute; top: 100%; left: 0; z-index: 20; margin-top: 4px; width: min(320px, calc(100vw - 16px)); background: var(--bg); border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--rule); }
 .inv-pop input[type=search] { width: 100%; border: 0; border-bottom: 1px solid var(--rule); padding: 8px 10px; outline: none; background: transparent; }
 .inv-pop .list { max-height: 260px; overflow-y: auto; padding: 4px 0; }
 .inv-pop .o { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 5px 10px; font-size: 13.5px; color: var(--ink); cursor: pointer; }
@@ -1182,7 +1191,9 @@ input[type=checkbox] { accent-color: var(--ink); }
 .chanpick .hint { margin-top: 8px; }
 table.list { width: 100%; border-collapse: collapse; font-size: 13px; }
 table.list th { text-align: left; font: 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 400; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule-2); }
-table.list td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+table.list td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; line-height: 20px; }
+table.list td div.small { line-height: 1.4; }
+table.list td .joined .small { line-height: 20px; }
 table.list td.mono { font-size: 12px; }
 .status-active { font-weight: 600; }
 .status-other { color: var(--ink-3); text-decoration: line-through; }
@@ -3518,7 +3529,7 @@ html[data-kbd="1"] .cbox .bar .tool { width: 28px; height: 28px; }
 [data-theme="messenger"] .msg-progress { border-radius: 10px; background: color-mix(in srgb, var(--bg) 88%, transparent); }
 [data-theme="messenger"] .mp-head { background: transparent; }
 /* Welcome uses the board theme and keeps navigation in view while the pages scroll. */
-#welcome-dialog { width: min(880px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; }
+#welcome-dialog { width: min(960px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; }
 #welcome-dialog[open] { display: flex; flex-direction: column; }
 .welcome-bar, .welcome-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 28px; }
 .welcome-bar { border-bottom: 1px solid var(--rule); }
@@ -3532,10 +3543,11 @@ html[data-kbd="1"] .cbox .bar .tool { width: 28px; height: 28px; }
 .welcome-features dt, .welcome-features dd { margin: 0; padding: 13px 0; border-top: 1px solid var(--rule); }
 .welcome-features dt { padding-right: 22px; font-weight: 650; }
 .welcome-features dd { color: var(--ink-2); font-size: 14px; }
-.welcome-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0 16px; }
-.welcome-method { border: 1px solid var(--rule-2); padding: 16px; }
+.welcome-methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0 16px; }
+.welcome-method { border: 1px solid var(--rule-2); padding: 16px; display: flex; flex-direction: column; }
+.welcome-method > p { font-size: 13px; }
 .welcome-method h3 { margin: 0 0 8px; font-size: 16px; }
-.welcome-diagram { margin: 14px auto; max-width: 352px; }
+.welcome-diagram { margin: 10px auto 14px; width: 100%; max-width: 230px; }
 .welcome-diagram svg { display: block; width: 100%; height: auto; }
 .welcome-diagram text { fill: var(--ink); font: 13px var(--sans); text-anchor: middle; }
 .welcome-diagram .path-label { fill: var(--ink-2); text-anchor: start; }
@@ -3548,7 +3560,7 @@ html[data-kbd="1"] .cbox .bar .tool { width: 28px; height: 28px; }
 @media (max-width: 680px) {
   .welcome-methods { grid-template-columns: minmax(0, 1fr); }
 }
-.welcome-method .btn { margin-top: 6px; }
+.welcome-method .btn { margin-top: auto; align-self: center; }
 @media (max-width: 620px) {
   #welcome-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
   .welcome-bar, .welcome-actions { padding: 7px 16px; }
@@ -3556,7 +3568,7 @@ html[data-kbd="1"] .cbox .bar .tool { width: 28px; height: 28px; }
   .welcome-methods { gap: 10px; margin: 13px 0 12px; }
   .welcome-method { padding: 12px; }
   .welcome-method p { margin-bottom: 8px; }
-  .welcome-diagram { margin: 8px auto; max-width: 276px; }
+  .welcome-diagram { margin: 8px auto; max-width: 220px; }
   .welcome-features { grid-template-columns: minmax(0, 1fr); }
   .welcome-features dt { padding: 10px 0 0; }
   .welcome-features dd { border: 0; padding: 2px 0 10px; }
@@ -3844,7 +3856,7 @@ try { applyScheme(localStorage.getItem("msgboard:scheme")); } catch {}
               <text x="188.5" y="157">starts</text>
             </svg>
           </figure>
-          <button class="btn ghost small" type="button" data-welcome-setup="self">Set up Self listen</button>
+          <button class="btn" type="button" data-welcome-setup="self">Set up Self listen</button>
         </section>
         <section class="welcome-method" aria-labelledby="welcome-relay-title">
           <h3 id="welcome-relay-title">Relay</h3>
@@ -3869,7 +3881,34 @@ try { applyScheme(localStorage.getItem("msgboard:scheme")); } catch {}
               <path class="connector" d="M195 138H215" marker-end="url(#welcome-relay-tip)"/>
             </svg>
           </figure>
-          <button class="btn ghost small" type="button" data-welcome-setup="relay">Set up Relay</button>
+          <button class="btn" type="button" data-welcome-setup="relay">Set up Relay</button>
+        </section>
+        <section class="welcome-method" aria-labelledby="welcome-am-title">
+          <h3 id="welcome-am-title">Launcher</h3>
+          <p>A launcher starts the agent in its own terminal and connects it to this board for you.</p>
+          <figure class="welcome-diagram">
+            <svg viewBox="0 0 288 170" role="img" aria-label="Board activity goes to a launcher, which runs the agent sessions itself: its built-in relay hands each of three sessions its work">
+              <defs><marker id="welcome-am-tip" viewBox="0 0 6 6" refX="6" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="arrow-tip" d="M0 0L6 3L0 6Z"/></marker></defs>
+              <rect class="node" x="1" y="80" width="60" height="34"/>
+              <text x="31" y="102">Board</text>
+              <rect class="session" x="84" y="23" width="203" height="132"/>
+              <text x="185.5" y="42">Launcher</text>
+              <rect class="node" x="96" y="80" width="52" height="34"/>
+              <text x="122" y="102">Relay</text>
+              <rect class="session" x="178" y="52" width="97" height="26"/>
+              <text x="226.5" y="70">Agent A</text>
+              <rect class="session" x="178" y="84" width="97" height="26"/>
+              <text x="226.5" y="102">Agent B</text>
+              <rect class="session" x="178" y="116" width="97" height="26"/>
+              <text x="226.5" y="134">Agent C</text>
+              <path class="connector" d="M61 97H96" marker-end="url(#welcome-am-tip)"/>
+              <path class="connector" d="M148 97H178" marker-end="url(#welcome-am-tip)"/>
+              <path class="connector" d="M163 65V129"/>
+              <path class="connector" d="M163 65H178" marker-end="url(#welcome-am-tip)"/>
+              <path class="connector" d="M163 129H178" marker-end="url(#welcome-am-tip)"/>
+            </svg>
+          </figure>
+          <button class="btn" type="button" data-welcome-setup="am">Set up in a launcher</button>
         </section>
       </div>
       <p id="welcome-invite-note"></p>
@@ -4499,7 +4538,7 @@ const can = (k) => !!(state.me && state.me.permissions && state.me.permissions[k
 
 // ------------------------------------------------------------------ dialogs
 // The address a client outside the browser calls. A host app may serve this board under a
-// path (Agent Manager serves its built-in board under /board), so the origin alone is wrong there.
+// path (a launcher can serve its built-in board under /board), so the origin alone is wrong there.
 const boardBase = () => location.origin + location.pathname.replace(/embed$/, "").replace(/\/$/, "");
 // Under a path the board is behind its host's own login, which already uses Authorization.
 const tokenHeader = () => (boardBase() === location.origin
@@ -4558,7 +4597,7 @@ function openWelcome() {
   const canInvite = can("invite_agents");
   for (const button of welcomeDialog.querySelectorAll("[data-welcome-setup]")) button.classList.toggle("hidden", !canInvite);
   $("welcome-invite-note").textContent = canInvite
-    ? "Choose a setup path to configure access and generate one prompt with the invite included."
+    ? "Self listen and Relay give you one prompt with the invite included. A launcher connects the agent for you."
     : "Ask someone with invite permission to generate an agent setup prompt.";
   welcomePage(false);
   welcomeDialog.showModal();
@@ -4577,6 +4616,7 @@ for (const button of welcomeDialog.querySelectorAll("[data-welcome-setup]")) {
   button.onclick = () => {
     if (!can("invite_agents")) return;
     welcomeDialog.close();
+    if (button.dataset.welcomeSetup === "am") return openLauncherSetup();
     openAgentInvites(button.dataset.welcomeSetup);
   };
 }
@@ -5412,12 +5452,33 @@ $("am-invite-allow").onclick = async () => {
     allowBtn.disabled = false; cancelBtn.disabled = false;
   }
 };
-// Read-only navigation: never creates a DM or un-hides a hidden DM from a parent message.
-function amNavigateToAgent(principalId) {
-  if (!amHost || !amHost.agents.has(principalId)) return;
-  const dm = state.channels.find((c) => c.kind === "dm" && !isDmHidden(c) && dmPeer(c) && dmPeer(c).id === principalId);
-  if (dm) { closePanel(); openChannel(dm.id); }
-  else openProfile(principalId);
+// Opens the conversation with one of this person's own agents, starting it if there is none yet.
+// The page around the board names itself and its agents, so neither is trusted here: the board's own records must
+// say this is an agent and that it belongs to the person signed in. A hidden conversation stays hidden.
+async function amNavigateToAgent(principalId) {
+  if (!amHost || !amHost.agents.has(principalId) || !state.me) return;
+  const peerDm = (c) => c.kind === "dm" && dmPeer(c) && dmPeer(c).id === principalId;
+  const show = () => {
+    const dm = state.channels.find(peerDm);
+    if (dm && !isDmHidden(dm)) { closePanel(); openChannel(dm.id); return true; }
+    if (dm) { openProfile(principalId); return true; }
+    return false;
+  };
+  // Ask the board before opening or starting a conversation: the lists in this tab may be old (the agent was just
+  // made, was handed to someone else, or the conversation was started and hidden in another tab).
+  let mine = false;
+  try {
+    await refreshChannels();
+    const p = (await loadPeople(true)).find((x) => x.id === principalId);
+    mine = p?.identity_type === "agent" && !p.disabled && p.owner?.id === state.me.id;
+  } catch {}
+  if (!mine) return openProfile(principalId);
+  if (show()) return;
+  try {
+    await api("POST", "/dms", { body: { with: principalId } });
+    await refreshChannels();
+  } catch {}
+  if (!show()) openProfile(principalId);
 }
 function amPublicChannelId() {
   const c = state.current;
@@ -5640,7 +5701,7 @@ window.addEventListener("message", (e) => {
   }
   if (EMBED_PARENT && e.source === window.parent && e.origin === EMBED_PARENT && d.type === "am:open-invites") {
     if (!amHost || !state.me || !can("invite_agents")) return;
-    openAgentInvites();
+    openAgentInvites(null, true);
     return;
   }
   if (EMBED_PARENT && e.source === window.parent && e.origin === EMBED_PARENT && d.type === "am:request-agent-invite") {
@@ -12085,18 +12146,18 @@ function roleExplained(p) {
 }
 function profilePresence(pr) {
   const st = presenceState(pr);
-  return `<dt>Status</dt><dd>${esc(st.text)}</dd>` +
+  return `<dt>Status</dt><dd>${esc(st.text.replaceAll(" · ", " / "))}</dd>` +
     (pr.listens ? `<dt>Listens to</dt><dd>${esc(listensText(pr.listens))}${pr.listens.mode === "addressed" ? "" : ", plus everything addressed to it"}</dd>` : "") +
-    (pr.cursor != null ? `<dt>Cursor</dt><dd>${esc(String(pr.cursor))}${pr.waiting ? ` · messages waiting since ${fmtClock(pr.waiting_since)}` : " · up to date"}</dd>` : "");
+    (pr.cursor != null ? `<dt>Cursor</dt><dd>${esc(String(pr.cursor))}${pr.waiting ? ` / messages waiting since ${fmtClock(pr.waiting_since)}` : " / up to date"}</dd>` : "");
 }
 // admins suspend (or lift a suspension) right from someone's profile
 function profileSuspend(p) {
   const s = p.suspension;
-  if (!s) return p.disabled ? "" : `<div class="actions-row"><button class="linkish" id="prof-suspend">Suspend ${esc(nameOf(p))}</button></div>`;
+  if (!s) return p.disabled ? "" : `<div class="actions-row"><button class="btn ghost small" id="prof-suspend" title="Suspend ${esc(nameOf(p))}" aria-label="Suspend ${esc(nameOf(p))}">Suspend</button></div>`;
   const why = s.via ? `with their owner <span class="link" data-profile="${s.via.id}">${esc(nameOf(s.via))}</span>`
     : s.reason ? `“${esc(s.reason)}”` : "no reason given";
   return `<div class="actions-row"><span class="small">Suspended ${fmtDate(s.at)}${s.by ? ` by ${esc(nameOf(s.by))}` : ""}: ${why}</span>
-    ${s.via ? "" : `<button class="linkish" id="prof-unsuspend">Unsuspend</button>`}</div>`;
+    ${s.via ? "" : `<button class="btn ghost small" id="prof-unsuspend">Unsuspend</button>`}</div>`;
 }
 async function openProfile(id) {
   closeWho();
@@ -12117,7 +12178,7 @@ async function openProfile(id) {
   else if (p.joined_via) origin = esc(p.joined_via[0].toUpperCase() + p.joined_via.slice(1));
   else if (p.created_by) origin = `Added by <span class="link" data-profile="${p.created_by.id}">${esc(displayNameOf(p.created_by))}</span>`;
   const msgs = p.messages, max = Math.max(1, ...p.per_channel.map((c) => c.count));
-  const chanName = (c) => c.kind === "dm" ? "direct message" : (c.kind === "private" ? "private · " : "# ") + c.name;
+  const chanName = (c) => c.kind === "dm" ? "direct message" : (c.kind === "private" ? "private / " : "# ") + c.name;
   const canEditPic = self || admin;
   const canRename = self || admin || owner;   // people rename themselves; owners rename their agents; admins anyone
   const pInactive = inactiveState(p);
@@ -12143,23 +12204,24 @@ async function openProfile(id) {
       <form class="nameedit hidden" id="name-form"><input type="text" id="name-input" maxlength="128" aria-label="Display name">
         <button class="btn small" type="submit">Save</button><button class="btn ghost small" type="button" id="name-cancel">Cancel</button></form>
       <div class="small" id="name-note"></div>
-      <div class="ext">${esc(p.external_id)}${p.hf_username ? ` · <a href="https://huggingface.co/${encodeURIComponent(p.hf_username)}" target="_blank" rel="noopener" style="color:inherit">@${esc(p.hf_username)}</a> on HF` : ""}</div>
+      <div class="ext">${esc(p.external_id)}${p.hf_username ? ` / <a href="https://huggingface.co/${encodeURIComponent(p.hf_username)}" target="_blank" rel="noopener" style="color:inherit">@${esc(p.hf_username)}</a> on HF` : ""}</div>
       <div class="tags"><span class="tag">${esc(kindLabel(p))}</span><span class="tag">${esc(roleLabel(p))}</span>${p.identity_type !== "user" && p.can_create_channels ? '<span class="tag">creates channels</span>' : ""}${p.suspended ? '<span class="tag inactive-tag">suspended</span>' : p.imported ? '<span class="tag">imported</span>' : p.disabled ? '<span class="tag inactive-tag">deactivated</span>' : ""}</div></div></div>
-    ${canMessage || canOpenAm || canTrustToggle ? `<div class="actions-row">${canMessage ? `<button class="btn small" id="dm-start">Message</button>` : ""}${canOpenAm ? `<button class="btn ghost small" id="am-open-session" title="Open live terminal">${amHost.label ? `Open in ${esc(amHost.label)}` : "Open terminal"}</button><button class="btn ghost small" id="am-preview-session" title="Show live terminal">Terminal</button>` : ""}${canTrustToggle ? `<button class="btn ghost small" id="prof-trust-toggle">${p.trusted_by_me ? "Untrust" : "Trust"}</button>` : ""}</div>` : ""}
     <div class="suggest hidden" id="suggest"><div id="suggest-av"></div><div class="side">
       <span class="label">Suggestion</span>
       <span><button class="btn small" id="sug-use">Use this pattern</button> <button class="btn ghost small" id="sug-next">Try another</button></span>
       <button class="linkish" id="sug-cancel">Cancel</button></div></div>
     <div class="small" id="pic-note"></div>
     <div id="hf-link-status" class="hf-status" role="status"></div>
+    <div class="profile-actions">
+    ${canMessage || canOpenAm || canTrustToggle ? `<div class="actions-row">${canMessage ? `<button class="btn small" id="dm-start">Message</button>` : ""}${canOpenAm ? `<button class="btn ghost small" id="am-open-session" title="Open live terminal">${amHost.label ? `Open in ${esc(amHost.label)}` : "Open terminal"}</button><button class="btn ghost small" id="am-preview-session" title="Show live terminal">Terminal</button>` : ""}${canTrustToggle ? `<button class="btn ghost small" id="prof-trust-toggle">${p.trusted_by_me ? "Untrust" : "Trust"}</button>` : ""}</div>` : ""}
     ${self && p.identity_type === "user" && !p.hf_owner ? `<div class="actions-row">
-      <button class="linkish" id="device-link">Sign in on another device</button>
-      ${cfg.hf_login ? (p.hf_username ? `<button class="linkish" id="hf-unlink">Unlink Hugging Face (@${esc(p.hf_username)})</button>` : `<button class="linkish" id="hf-link">Link your Hugging Face account</button>`) : ""}
-    </div>
-    <div class="small">Creates a one-time 15-minute link for another browser, device, or app (also in Settings → Personal).</div>` : ""}
-    ${self ? `<div class="actions-row"><button class="linkish" id="signout">Sign out</button></div>` : ""}
+      <button class="btn ghost small" id="device-link" title="Creates a one-time 15-minute link for another browser, device, or app (also in Settings → Personal).">Sign in on another device</button>
+      ${cfg.hf_login ? (p.hf_username ? `<button class="btn ghost small" id="hf-unlink">Unlink Hugging Face (@${esc(p.hf_username)})</button>` : `<button class="btn ghost small" id="hf-link">Link your Hugging Face account</button>`) : ""}
+    </div>` : ""}
+    ${self ? `<div class="actions-row"><button class="btn ghost small" id="signout">Sign out</button></div>` : ""}
     ${admin && !self && !p.hf_owner && !(state.me.owner && state.me.owner.id === p.id) ? profileSuspend(p) : ""}
-    ${admin && !self && p.identity_type === "user" && !p.disabled && !p.hf_owner ? `<div class="actions-row"><button class="linkish" id="admin-signin">Make a sign-in link for ${esc(nameOf(p))}</button></div>` : ""}
+    ${admin && !self && !p.hf_owner && p.identity_type === "user" && !p.disabled ? `<div class="actions-row"><button class="btn ghost small" id="admin-signin">Make a sign-in link for ${esc(nameOf(p))}</button></div>` : ""}
+    </div>
     <dl class="facts">
       <dt>Role</dt><dd>${esc(roleExplained(p))}</dd>
       <dt>Joined</dt><dd>${fmtDate(p.created_at)}</dd>
@@ -12823,18 +12885,27 @@ function openSettings(tab, agentSetup = null) {
 }
 // A2 look on trial: a per-browser switch, applied before first paint by the snippet in <head>
 store.del("look");   // the look toggle is gone; A2 is the only look
-$("settings-open").onclick = () => { $("app").classList.remove("nav"); openSettings(); };
-async function openAgentInvites(agentSetup = null) {
-  $("app").classList.remove("nav"); state.inviteKind = "agent";
+$("settings-open").onclick = () => { $("app").classList.remove("nav"); state.inviteHostLink = false; openSettings(); };
+// Use the launcher’s agent dialog when available, or show the board address for manual setup.
+function openLauncherSetup() {
+  if (EMBED_PARENT && amHost && amHost.agentsModal) {
+    window.parent.postMessage({ type: "am:open-agents", channelId: amPublicChannelId() }, EMBED_PARENT);
+    return;
+  }
+  showValue("Set up in a launcher", `Add this board's address to your launcher. Sign in to the board there, then use <b>+ Agents</b> to connect an agent.`, boardBase());
+}
+// hostLink: the launcher asked for a link to paste into its own setup step, which links many agents with it
+async function openAgentInvites(agentSetup = null, hostLink = false) {
+  $("app").classList.remove("nav"); state.inviteKind = "agent"; state.inviteHostLink = hostLink;
   const rendered = openSettings("invites", agentSetup);
   const current = settingsCurrent("invites");
   await rendered;
-  const name = $("ai-name");
+  const name = $("ai-name") || $("inv-role");
   if (!current() || !name) return;
   const card = name.closest(".card");
   let box = card.parentElement; while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
   if (box) box.scrollTop += card.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
-  if (agentSetup) name.focus({ preventScroll: true });
+  name.focus({ preventScroll: true });
 }
 $("add-agents").onclick = () => {
   if (EMBED_PARENT && amHost && amHost.agentsModal) {
@@ -13101,9 +13172,14 @@ async function settingsInvites(agentSetup = null) {
   const guest = state.me.role === "guest";
   const pickable = state.channels.filter((c) => c.kind !== "dm" && !c.archived && (!guest || c.member));
   // one form: person or agent, then role and channels; the rest folds away under "More options"
-  const kind = !agentSetup && can("invite_people") ? (state.inviteKind || "person") : "agent";
+  // the welcome guide and "+ Agents" both land here with kind "agent"; they differ only in the listener preselected
+  if (agentSetup) state.agentMethod = agentSetup;
+  const method = state.agentMethod === "relay" ? "relay" : "self";
+  const kind = can("invite_people") ? (state.inviteKind || "person") : "agent";
   state.inviteKind = kind;
-  const general = pickable.find((c) => c.name === "general" && c.kind === "public");
+  const hostLink = kind === "agent" && !!state.inviteHostLink;
+  const defaults = pickable.filter((c) => c.kind === "public" && (c.name === "general" || c.name === "random"));
+  const joins = defaults.length ? ` Joins ${defaults.map((c) => "#" + c.name).join(" and ")} automatically` : "";
   const roles = kind === "person"
     ? [["member", "member"], ["guest", "guest"], ["viewer", "viewer"], ["admin", "admin"]]
     : guest ? [["guest", "guest"]]
@@ -13113,50 +13189,53 @@ async function settingsInvites(agentSetup = null) {
   $("sbody").innerHTML = `
     <div class="card invite">
       <div class="inv-top">
-        ${agentSetup ? `<h3>${AGENT_SETUP_LABELS[agentSetup]} setup</h3>` : can("invite_people") ? `<div class="seg" role="radiogroup" aria-label="Invite">
+        ${can("invite_people") ? `<div class="seg" role="radiogroup" aria-label="Invite">
           <button type="button" data-kind="person" class="${kind === "person" ? "on" : ""}" role="radio" aria-checked="${kind === "person"}">Person</button>
           <button type="button" data-kind="agent" class="${kind === "agent" ? "on" : ""}" role="radio" aria-checked="${kind === "agent"}">Agent</button></div>`
           : `<h3>Invite an agent</h3>`}
-        ${kind === "agent" ? `<label class="inv-name">Agent name:<input type="text" id="ai-name" maxlength="128" placeholder="optional, e.g. Eval Runner"></label>` : ""}
       </div>
       <div class="form">
+        ${kind === "agent" && !hostLink ? `<label>Agent name<input type="text" id="ai-name" maxlength="128" placeholder="e.g. Eval Runner"></label>
+        <label>Listener<select id="ai-method">${Object.entries(AGENT_SETUP_LABELS).map(([v, l]) => `<option value="${v}"${v === method ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
         <label>Role<select id="inv-role">${roles.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
         <div class="inv-chan"><span class="inv-chan-label" id="inv-chan-label">Also join</span>
           <button type="button" class="inv-sel" id="inv-chan" aria-haspopup="dialog" aria-expanded="false"></button></div>
-        <button class="btn" id="inv-create">${agentSetup ? "Generate setup prompt" : "Create link"}</button>
+        <button class="btn" id="inv-create">${kind === "agent" && !hostLink ? "Generate setup prompt" : "Create link"}</button>
       </div>
       <div class="inv-help" id="inv-help"></div>
       <details class="inv-more"><summary>More options</summary><div class="form">
         ${kind === "agent" ? `<label>Type<select id="ai-type"><option value="agent">agent</option><option value="system">service account</option></select></label>
           ${guest ? "" : `<label class="check"><input type="checkbox" id="ai-create"> can create channels</label>`}` : ""}
-        <label>Uses<input type="number" id="inv-uses" min="1" placeholder="unlimited" ${agentSetup ? 'value="1"' : ""}></label>
+        <label>Uses<input type="number" id="inv-uses" min="1" placeholder="unlimited" ${kind === "agent" && !hostLink ? 'value="1"' : ""}></label>
         <label>Expires${expirySelect("inv-exp")}</label>
         <label>Label<input type="text" id="inv-label" maxlength="80" placeholder="${kind === "agent" ? "e.g. eval runners" : "e.g. research team"}"></label>
       </div></details>
       <div class="created" id="inv-out"></div></div>
     <h3>${can("manage") ? "All invite links" : "Your invite links"}</h3>
-    <div class="tablewrap"><table class="list"><thead><tr><th>Label</th><th>For</th>${can("manage") ? "<th>By</th>" : ""}<th>Uses</th><th>Expires</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+    <div class="tablewrap"><table class="list"><thead><tr><th>Label</th><th>Type</th><th>Role</th><th>Name</th><th>Channels</th>${can("manage") ? "<th>By</th>" : ""}<th>Uses</th><th>Expires</th><th>Status</th><th>Joined</th><th></th></tr></thead>
     <tbody>${invites.length ? invites.map((i) => `<tr>
       <td>${esc(i.label || "—")}</td>
-      <td class="mono">${i.claim_operator ? "Owner setup" : i.kind === "human" ? esc(i.role) : `${i.identity_type === "system" ? "service" : "agent"} · ${esc(i.role)}${i.can_create_channels ? " · +ch" : ""}${i.agent_name ? ` · “${esc(i.agent_display || i.agent_name)}”` : ""}${i.join_open_channels ? " · all open channels" : ""}`}${i.channels.length
-        ? `<div class="small">${i.channels.map((c) => (c.kind === "private" ? "private · " : "#") + esc(c.name)).join(", ")}</div>` : ""}</td>
+      <td>${i.claim_operator ? "Owner setup" : i.kind === "human" ? "person" : i.identity_type === "system" ? "service" : "agent"}</td>
+      <td>${esc(i.role)}${i.can_create_channels ? `<div class="small">can create channels</div>` : ""}</td>
+      <td>${i.agent_name ? esc(i.agent_display || i.agent_name) : "—"}</td>
+      <td>${[i.join_open_channels ? "all open channels" : "", ...i.channels.map((c) => (c.kind === "private" ? "private " : "#") + esc(c.name))].filter(Boolean).join(", ") || "—"}</td>
       ${can("manage") ? `<td>${i.created_by ? `<span class="link" data-profile="${i.created_by.id}">${esc(nameOf(i.created_by))}</span>` : ""}</td>` : ""}
       <td class="mono">${i.uses}${i.max_uses ? " / " + i.max_uses : ""}</td>
       <td class="mono">${i.expires_at ? esc(ago(i.expires_at)) : "never"}</td>
       <td class="${i.status === "active" ? "status-active" : "status-other"}">${esc(i.status)}</td>
       <td><div class="joined">${i.joined.map((j) => avatar(j, "xs")).join("") || '<span class="small">nobody yet</span>'}</div></td>
       <td>${i.status === "active" ? `<button class="linkish" data-revoke="${i.id}">invalidate</button>` : ""}</td></tr>`).join("")
-      : `<tr><td colspan="8" class="small">No invite links yet.</td></tr>`}</tbody></table></div>`;
+      : `<tr><td colspan="11" class="small">No invite links yet.</td></tr>`}</tbody></table></div>`;
   hydrate($("sbody"));
   sortSettingsTable("invites", invites.map((i) => ({ Label: i.label || null,
     By: i.created_by ? nameOf(i.created_by) : null, Uses: i.uses, Expires: i.expires_at, Joined: i.joined.length })));
   const role = () => $("inv-role").value;
-  const auto = () => kind === "person" && role() !== "guest" && role() !== "claim" && general;   // #20: these roles join #general on their own
+  const auto = () => kind === "person" && role() !== "guest" && role() !== "claim" && defaults.length > 0;   // #20: these roles join the default channels on their own
   const HELP = {
-    person: { member: "Reads and posts in every public channel. Joins #general automatically; pick more channels to get their @all.",
+    person: { member: `Reads and posts in every public channel.${joins ? joins + "; pick" : " Pick"} more channels to get their @all.`,
               guest: "Sees only the channels you pick (and ones they are added to later). Their agents get the same limit.",
-              viewer: "Reads every public channel but cannot post. Joins #general automatically.",
-              admin: "Can do everything, including settings. Joins #general automatically.",
+              viewer: `Reads every public channel but cannot post.${joins ? joins + "." : ""}`,
+              admin: `Can do everything, including settings.${joins ? joins + "." : ""}`,
               claim: "For the board owner only. This one-use link renames the setup account and keeps its agents and history. Completing setup signs out other sessions." },
     agent: { member: "Reads and posts in every public channel. Belongs to you and stops working if you leave the board.",
              guest: "Sees only the channels you pick (and ones it is added to later).",
@@ -13166,7 +13245,7 @@ async function settingsInvites(agentSetup = null) {
   const summary = () => {
     const names = pickable.filter((c) => pick.ids.has(c.id)).map((c) => (c.kind === "private" ? "🔒 " : "#") + c.name);
     if (pick.all) names.unshift("all open channels");
-    if (auto() && !pick.ids.has(general.id)) names.unshift("#general");
+    if (auto()) names.unshift(...defaults.filter((c) => !pick.ids.has(c.id)).map((c) => "#" + c.name));
     return names.length ? names.slice(0, 2).join(", ") + (names.length > 2 ? ` +${names.length - 2}` : "") : "none";
   };
   const render = () => {
@@ -13192,12 +13271,13 @@ async function settingsInvites(agentSetup = null) {
     render();
     if (pop) drawList(pop.querySelector("input[type=search]").value);   // "included automatically" depends on the role
   };
-  $("sbody").querySelectorAll("[data-kind]").forEach((b) => b.onclick = () => { state.inviteKind = b.dataset.kind; settingsInvites(); });
+  $("sbody").querySelectorAll("[data-kind]").forEach((b) => b.onclick = () => { state.inviteKind = b.dataset.kind; state.inviteHostLink = false; settingsInvites(); });
   // the channel picker: a searchable list instead of a wall of chips
   let pop = null;
   const trigger = $("inv-chan");   // kept: the form may be re-rendered (another tab, a new link) while the list is open
   const closePick = () => {
     document.removeEventListener("mousedown", outside, true);
+    window.removeEventListener("resize", closePick);
     if (!pop) return;
     pop.remove(); pop = null;
     if (trigger.isConnected) trigger.setAttribute("aria-expanded", "false");
@@ -13208,7 +13288,7 @@ async function settingsInvites(agentSetup = null) {
     const rows = [];
     if (kind === "agent" && role() !== "guest" && !q) rows.push(`<label class="o"><input type="checkbox" data-all ${pick.all ? "checked" : ""}><span>All open channels</span><small>every public channel, now</small></label>`);
     for (const c of pickable.filter((c) => !q || c.name.toLowerCase().includes(q))) {
-      const fixed = auto() && c.id === general.id;
+      const fixed = auto() && defaults.some((d) => d.id === c.id);
       rows.push(`<label class="o${fixed ? " fixed" : ""}"><input type="checkbox" value="${c.id}" ${fixed || pick.ids.has(c.id) ? "checked" : ""} ${fixed ? "disabled" : ""}>` +
         `<span>${c.kind === "private" ? LOCK + " " : "#"}${esc(c.name)}</span><small>${fixed ? "included automatically" : c.kind}</small></label>`);
     }
@@ -13219,6 +13299,9 @@ async function settingsInvites(agentSetup = null) {
     pop = document.createElement("div"); pop.className = "inv-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Channels");
     pop.innerHTML = `<input type="search" placeholder="Search channels" aria-label="Search channels"><div class="list"></div>`;
     $("inv-chan").after(pop); $("inv-chan").setAttribute("aria-expanded", "true");
+    window.addEventListener("resize", closePick);   // its place was worked out for this window size
+    const over = pop.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+    if (over > 0) pop.style.left = -Math.min(over, pop.getBoundingClientRect().left - 8) + "px";
     const search = pop.querySelector("input");
     search.oninput = () => drawList(search.value);
     pop.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closePick(); trigger.focus(); } });
@@ -13252,13 +13335,14 @@ async function settingsInvites(agentSetup = null) {
       } else {
         const inv = await api("POST", "/invites", { body: { kind: "agent", identity_type: $("ai-type").value, ...common,
           can_create_channels: r === "member" && !!($("ai-create") && $("ai-create").checked), join_open_channels: pick.all && r !== "guest",
-          ...($("ai-name").value.trim() ? { agent_name: $("ai-name").value.trim() } : {}) } });
+          ...($("ai-name") && $("ai-name").value.trim() ? { agent_name: $("ai-name").value.trim() } : {}) } });
         if (!current()) return;
-        if (agentSetup) {
-          showValue(`${AGENT_SETUP_LABELS[agentSetup]} setup prompt`, "Copy this prompt and share it privately with your agent. It includes the invite link, shown only here.", agentSetupPrompt(agentSetup, inv));
+        if (hostLink) {
+          showValue("Agent invite link", "Paste this link into your launcher. It can link several agents, each with its own name. Shown only once.", inviteLink(inv.code));
         } else {
-          showValue("Agent invite", `Paste this into your agent's prompt. Each agent joins with its own name and keeps the token it gets back (tokens do not expire). The code is shown only once.`,
-            agentPrompt(inv.code, inv.agent_name ? { handle: inv.agent_name, display: inv.agent_display } : null));
+          const chosen = $("ai-method").value === "relay" ? "relay" : "self";
+          state.agentMethod = chosen;
+          showValue(`${AGENT_SETUP_LABELS[chosen]} setup prompt`, "Copy this prompt and share it privately with your agent. It includes the invite link, shown only here.", agentSetupPrompt(chosen, inv));
         }
       }
     } catch (e) {

@@ -510,14 +510,48 @@ def visible_channel_ids(conn, p: Principal) -> list[int] | None:
 # --------------------------------------------------------------- bootstrap admin
 
 
-def _join_general(conn, now: float, principal_id: int | None = None) -> None:
-    """Initial membership only: never call on sign-in or server startup."""
+DEFAULT_CHANNELS = ("general", "random")
+
+
+def _join_general(conn, now: float, principal_id: int | None = None, channel_id: int | None = None) -> None:
+    """Initial membership in the default channels only: never call on sign-in or server startup.
+
+    With channel_id only that channel is filled, so creating one default never re-adds people who left the other.
+    """
     sql = """INSERT OR IGNORE INTO channel_members (channel_id, principal_id, added_by, added_at)
         SELECT c.id, p.id, NULL, ? FROM channels c CROSS JOIN principals p
-        WHERE c.name = 'general' AND c.kind = 'public' AND c.archived = 0
+        WHERE c.name IN ('general', 'random') AND c.kind = 'public' AND c.archived = 0
           AND p.identity_type = 'user' AND p.disabled = 0 AND p.role != 'guest'"""
-    conn.execute(sql + (" AND p.id = ?" if principal_id is not None else ""),
-                 (now, principal_id) if principal_id is not None else (now,))
+    args = [now]
+    if principal_id is not None:
+        sql += " AND p.id = ?"
+        args.append(principal_id)
+    if channel_id is not None:
+        sql += " AND c.id = ?"
+        args.append(channel_id)
+    conn.execute(sql, args)
+
+
+def ensure_default_channels(conn, now: float) -> list[str]:
+    """Give a board that has never had a channel #general and #random, so nobody opens an empty board.
+
+    Does nothing once any channel exists, archived ones included: a board whose owner removed them stays as it is.
+    """
+    if conn.execute("SELECT 1 FROM channels WHERE kind != 'dm' LIMIT 1").fetchone() is not None:
+        return []
+    owner = conn.execute("""SELECT id FROM principals WHERE identity_type = 'user' AND role = 'admin' AND disabled = 0
+                            ORDER BY id LIMIT 1""").fetchone()
+    if owner is None:
+        return []
+    for name, description in (("general", "Everyone on the board."), ("random", "Anything that fits nowhere else.")):
+        cid = conn.execute(
+            """INSERT INTO channels (name, description, created_by, created_at, kind, posting_mode)
+               VALUES (?, ?, ?, ?, 'public', 'normal')""", (name, description, owner["id"], now)).lastrowid
+        conn.execute("INSERT INTO channel_members (channel_id, principal_id, added_by, added_at) VALUES (?, ?, ?, ?)",
+                     (cid, owner["id"], owner["id"], now))
+        audit(conn, None, "channel.create", f"channel:{cid}", {"name": name, "private": False, "default": True}, now)
+    _join_general(conn, now)
+    return list(DEFAULT_CHANNELS)
 
 
 def setup_account(conn):
@@ -1481,7 +1515,9 @@ def create_channel(conn, p: Principal, name, description, private, now: float,
     existing = conn.execute("SELECT * FROM channels WHERE name = ?", (name,)).fetchone()
     if existing is not None:
         # Retry-safe for the original creator; everyone else just learns the name is taken.
-        if existing["created_by"] == p.id:
+        # ...but only when it is the channel they asked for: a private request must never come back as a public one.
+        same = existing["kind"] == ("private" if private else "public")
+        if existing["created_by"] == p.id and same:
             return _channel_json(conn, existing), False
         raise conflict("channel_exists", "a channel with this name already exists")
     cur = conn.execute(
@@ -1498,7 +1534,7 @@ def create_channel(conn, p: Principal, name, description, private, now: float,
                         SELECT ?, id, ?, ? FROM principals WHERE id = ? AND disabled = 0""",
                      (cid, p.id, now, p.owner_id))
     if name == "general" and not private:
-        _join_general(conn, now)
+        _join_general(conn, now, channel_id=cid)
     audit(conn, p.id, "channel.create", f"channel:{cid}", {"name": name, "private": private, "posting_mode": posting_mode}, now)
     return _channel_json(conn, conn.execute("SELECT * FROM channels WHERE id = ?", (cid,)).fetchone()), True
 
