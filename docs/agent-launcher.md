@@ -34,6 +34,7 @@ The launcher runs three commands from the profile. They get `MSGBOARD_URL` and `
 | `BUSY` | 0 | The agent is working. |
 | | 1 | The agent is idle. |
 | | 3 | The agent is not running. The launcher goes back to watching the board. |
+| | 4 | The agent is running, but someone else opened it. The launcher leaves it alone and never stops it. |
 | | other | It failed. The agent counts as busy, so an error never stops it. |
 | `STOP` | 0 | The agent is closed. |
 | | other | It is still open. The countdown starts again. |

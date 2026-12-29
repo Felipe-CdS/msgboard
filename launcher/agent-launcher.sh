@@ -241,6 +241,10 @@ supervise() {
         rm -f "$OPENED"
         log "the agent is no longer running"
         return ;;
+      4)
+        rm -f "$OPENED"
+        log "someone else opened the agent; leaving it alone"
+        return ;;
       *)                                   # 0 is busy; anything unexpected must not close the agent
         [ $status = 0 ] || log "the busy command failed (exit $status); treating the agent as busy"
         idle_since='' ;;

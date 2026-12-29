@@ -47,7 +47,7 @@ class Launched:
 MSGBOARD_URL={self.env.url}
 TOKEN_FILE={d}/token CURSOR_FILE={d}/cursor STATE_DIR={d}/state WAKE_FROM="Ana"
 START='cd {d}; {start}'
-BUSY='cd {d}; [ -e running ] || exit 3; exit $(cat busy)'
+BUSY='cd {d}; [ ! -e other ] || exit 4; [ -e running ] || exit 3; exit $(cat busy)'
 STOP='cd {d}; rm running; echo stop >> stops'
 IDLE_SECONDS={idle} CHECK_SECONDS=1 RETRY_SECONDS=1
 """)
@@ -109,11 +109,22 @@ def test_an_unhandled_message_opens_the_agent_a_limited_number_of_times(launched
 
 
 def test_an_agent_opened_by_someone_else_is_never_stopped(launched):
-    (launched.dir / "running").touch()
-    launched.run(idle=1, start="exit 10")
+    def log():
+        return (launched.dir / "log").read_text()
+
+    (launched.dir / "other").touch()
+    launched.run(idle=1, start="[ ! -e other ] || exit 10; touch running; echo $MSGBOARD_MESSAGE_ID >> starts")
     launched.ana.post(launched.channel, "@helper please look")
-    wait_for(lambda: "already open" in (launched.dir / "log").read_text())
+    wait_for(lambda: "already open" in log())
     time.sleep(4)
+    assert log().count("already open") == 1 and not launched.lines("starts")
+
+    launched.busy(0)
+    (launched.dir / "other").unlink()                           # closed without handling the message
+    wait_for(lambda: launched.lines("starts"))
+    (launched.dir / "other").touch()                            # and opened by hand while the launcher follows it
+    wait_for(lambda: "someone else opened" in log())
+    wait_for(lambda: log().count("already open") == 2)
     assert not launched.lines("stops")
 
 
